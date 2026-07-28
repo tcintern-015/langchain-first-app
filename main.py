@@ -1,5 +1,5 @@
 """
-Your First LangChain Application.
+My First LangChain Application.
 
 Flow:
     user input -> Prompt Template (persona) -> Chat Model -> AI response
@@ -23,7 +23,7 @@ def ask(persona: str, question: str) -> str:
     """Runs one question through the chosen persona's prompt template and the chat model."""
     prompt_template = get_prompt_template(persona)
 
-    # Basic LangChain workflow: format the prompt, then invoke the model with it
+    
     prompt = prompt_template.invoke({"question": question})
     response = chat_model.invoke(prompt)
 
