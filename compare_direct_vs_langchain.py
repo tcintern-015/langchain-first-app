@@ -7,6 +7,7 @@ done two ways, so the difference in code is easy to see.
 
 from openai import OpenAI
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
 
 import config
 from chat_model import get_chat_model
@@ -32,7 +33,7 @@ def direct_api_call() -> str:
     return response.choices[0].message.content
 
 
-# ---------- Approach 2: LangChain ----------
+# ---------- Approach 2: LangChain, composed with LCEL ----------
 
 def langchain_call() -> str:
     prompt_template = ChatPromptTemplate.from_messages([
@@ -40,10 +41,11 @@ def langchain_call() -> str:
         ("human", "{question}"),
     ])
     chat_model = get_chat_model()
+    output_parser = StrOutputParser()
 
-    prompt = prompt_template.invoke({"question": question})
-    response = chat_model.invoke(prompt)
-    return response.content
+    # LCEL: pipe the three Runnables together into one chain
+    chain = prompt_template | chat_model | output_parser
+    return chain.invoke({"question": question})
 
 
 if __name__ == "__main__":
@@ -54,8 +56,9 @@ if __name__ == "__main__":
     print(langchain_call())
 
     print(
-        "\nNotice: the LangChain version separates the prompt (template) from the "
-        "call itself. That doesn't matter much for one call, but it means the "
-        "'teacher' template can be reused anywhere in the app - and swapped out "
-        "for a different persona - without touching the API-calling code."
+        "\nNotice: the LangChain version composes prompt -> model -> parser into a "
+        "single LCEL chain with '|'. That doesn't matter much for one call, but it "
+        "means the same three-piece pipeline (with a different prompt template) can "
+        "be reused anywhere in the app without rewriting any calling code - see "
+        "chains.py, where every persona reuses this exact pattern."
     )
