@@ -1,8 +1,13 @@
 """
-My First LangChain Application.
+LangChain application - refactored to use LCEL (LangChain Expression Language).
 
 Flow:
-    user input -> Prompt Template (persona) -> Chat Model -> AI response
+    user input -> LCEL chain (Prompt Template | Chat Model | Output Parser) -> AI response
+
+Before (Day 1): we called prompt_template.invoke() and chat_model.invoke() as
+two separate manual steps.
+Now (LCEL): those steps - plus an output parser - are composed into a single
+reusable chain with the "|" operator. See chains.py.
 
 Run interactively:
     python main.py
@@ -13,31 +18,18 @@ Or run the built-in demo that asks the SAME question through all 3 personas:
 
 import sys
 
-from chat_model import get_chat_model
-from personas import get_prompt_template, PERSONAS
-
-chat_model = get_chat_model()
-
-
-def ask(persona: str, question: str) -> str:
-    """Runs one question through the chosen persona's prompt template and the chat model."""
-    prompt_template = get_prompt_template(persona)
-
-    
-    prompt = prompt_template.invoke({"question": question})
-    response = chat_model.invoke(prompt)
-
-    return response.content
+from chains import run_chain
+from personas import PERSONAS
 
 
 def run_demo():
-    """Asks the same question through every persona so you can compare responses."""
+    """Asks the same question through every persona's LCEL chain so you can compare responses."""
     question = "How should I get better at solving coding problems?"
     print(f'Question: "{question}"\n')
 
     for persona in PERSONAS:
         print(f"===== {persona.upper()} =====")
-        print(ask(persona, question))
+        print(run_chain(persona, question))
         print()
 
 
@@ -55,7 +47,7 @@ def run_interactive():
         return
 
     print("\nThinking...\n")
-    answer = ask(persona, question)
+    answer = run_chain(persona, question)
     print(answer)
 
 
